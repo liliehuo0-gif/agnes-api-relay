@@ -1,29 +1,31 @@
-Agnes API 中继（Render 免费 Web Service）
+Agnes Netlify API 中继部署包
 
-文件：
-- server.js
-- package.json
+一、上传到 GitHub
+1. 将本文件夹中的 netlify.toml、netlify 文件夹、public 文件夹和本 README 上传到仓库根目录。
+2. 保留目录结构：
+   netlify.toml
+   public/index.html
+   netlify/functions/health.mjs
+   netlify/functions/relay.mjs
+3. 删除旧 Render 版本的 package.json 和 server.js。
 
-安全说明：
-- 本服务只允许访问固定的 https://apihub.agnes-ai.com/v1/images/generations，不接受任意目标 URL，不是开放代理。
-- 所有转发请求必须带 x-relay-secret；Agnes Key 只在请求运行期间经过中继内存，不写入日志或磁盘。
-- 请勿将 RELAY_SECRET 或 Agnes API Key 发布到公开仓库、聊天群或截图。
+二、部署到 Netlify
+1. 从 Git 导入仓库。
+2. Build command 留空。
+3. Publish directory 填 public。
+4. 部署后，在站点环境变量中添加 RELAY_SECRET，值为至少 32 个字符的随机字符串。
+5. 保存后重新部署。
+6. 打开 https://你的站点域名/health，确认 ok 为 true 且 secretConfigured 为 true。
 
-Render 设置：
-- New > Web Service，连接放有这两个文件的 GitHub 仓库。
-- Runtime / Language: Node
-- Build Command: npm install
-- Start Command: npm start
-- Instance Type: Free
-- Region: Singapore（如可选；否则选离 Japan 最近的可选区域）
-- Environment: 添加 RELAY_SECRET，值为你自己生成的随机字符串，至少 32 个字符。
+三、调用方式
+POST https://你的站点域名/v1/images/generations
+请求头：
+  x-relay-secret: 与 Netlify 环境变量 RELAY_SECRET 完全相同
+  x-agnes-api-key: Agnes API Key
+Content-Type: application/json
 
-部署后检查：
-打开 https://你的服务名.onrender.com/health
-应看到 JSON 中 ok=true、service=agnes-image-api-relay、secretConfigured=true。
-
-然后在 Cloudflare Pages 项目 a2020231058 的 Production Variables and Secrets 添加：
-- AGNES_RELAY_URL（Text）：https://你的服务名.onrender.com（不要在末尾加 /）
-- AGNES_RELAY_SECRET（Secret）：与 Render 的 RELAY_SECRET 完全相同
-保留现有 DB 绑定和 ADMIN_PASSWORD、AUTH_SECRET、ENCRYPTION_KEY。
-最后部署改造后的 Agnes Image Studio 完整 ZIP。
+限制说明
+- 本中继函数最多等待上游 55 秒。
+- 请求体限制约 4.5 MiB；大参考图可能无法使用。
+- Netlify 免费计划、验证要求和额度以账号实际显示为准；不保证平台不会要求额外验证。
+- 此中继不能保证绕过 Agnes 上游自身的 Cloudflare 1015 限流。
