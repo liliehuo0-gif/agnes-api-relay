@@ -1,6 +1,17 @@
+
 [build]
   publish = "public"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/health"
+  status = 200
+
+[[redirects]]
+  from = "/v1/images/generations"
+  to = "/.netlify/functions/relay"
+  status = 200
