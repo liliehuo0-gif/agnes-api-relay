@@ -1,1 +1,457 @@
-C:\Users\Administrator.CH-202311191232\AppData\Roaming\CherryStudio\Data\Agents\system\2026-12-15\0d12c6c9-eb88-46dc-9f83-1faaa1a1ae1f\agnes-studio-gh\index.html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>创作工作台</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#181b22; --panel2:#1f232c; --line:#2a2f3a;
+  --text:#e8eaf0; --dim:#8b93a5; --accent:#5b8cff; --accent2:#3d6ef5;
+  --ok:#3fa66a; --err:#d96464; --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size:15px; line-height:1.55;}
+.wrap{max-width:680px; margin:0 auto; padding:16px 14px 40px;}
+header{display:flex; align-items:center; justify-content:space-between; padding:6px 2px 14px;}
+h1{font-size:19px; margin:0; font-weight:600;}
+.iconbtn{background:var(--panel); border:1px solid var(--line); color:var(--dim); width:38px; height:38px; border-radius:10px; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+.iconbtn:active{transform:scale(.94);}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:14px;}
+.card h2{font-size:13px; color:var(--dim); font-weight:600; margin:0 0 10px; letter-spacing:.4px;}
+textarea,input[type=text]{width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:10px 12px; font-size:15px; font-family:inherit; resize:vertical;}
+textarea{min-height:96px;}
+textarea:focus,input:focus{outline:none; border-color:var(--accent);}
+.row{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
+select{background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:9px 12px; font-size:14px; font-family:inherit; min-width:90px;}
+label.opt{display:flex; align-items:center; gap:6px; color:var(--dim); font-size:13px;}
+/* chips */
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
+.chip{background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:13.5px; color:var(--text); cursor:pointer; user-select:none; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.chip.active{background:var(--accent); border-color:var(--accent2); color:#fff;}
+.chip .del{margin-left:8px; opacity:.65; font-weight:700;}
+/* images */
+.imgbox{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+.thumb{position:relative; width:72px; height:72px; border-radius:10px; overflow:hidden; border:1px solid var(--line);}
+.thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+.thumb .rm{position:absolute; top:2px; right:2px; background:rgba(0,0,0,.65); color:#fff; border:none; width:20px; height:20px; border-radius:50%; font-size:12px; line-height:1; cursor:pointer;}
+.addimg{width:72px; height:72px; border-radius:10px; border:1px dashed var(--line); background:transparent; color:var(--dim); font-size:26px; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+.hint{color:var(--dim); font-size:12.5px; margin-top:8px;}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--accent); color:#fff; border:none; border-radius:12px; padding:13px 18px; font-size:15.5px; font-weight:600; cursor:pointer; width:100%; font-family:inherit;}
+.btn:active{transform:scale(.985);}
+.btn:disabled{background:#3a4152; color:var(--dim);}
+.btn.ghost{background:var(--panel2); border:1px solid var(--line); color:var(--text); font-weight:400; font-size:13.5px; padding:9px 14px; width:auto;}
+.result{display:none; text-align:center; padding:6px 0;}
+.result.show{display:block;}
+.result img{max-width:100%; border-radius:12px; border:1px solid var(--line); display:none; max-height:70vh; margin:0 auto;}
+.result .msg{color:var(--dim); padding:34px 10px;}
+.spinner{width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dlrow{display:none; gap:10px; justify-content:center; margin-top:10px;}
+.dlrow.show{display:flex;}
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-start; justify-content:center; z-index:50; padding:20px 14px; overflow-y:auto;}
+.modal.show{display:flex;}
+.modal .box{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); width:100%; max-width:500px; padding:16px; margin:20px 0;}
+.modal h3{margin:0 0 10px; font-size:15px;}
+.tplitem{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--panel2); border-radius:10px; margin-bottom:8px; border:1px solid var(--line);}
+.tplitem .nm{font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;}
+.tplitem small{color:var(--dim); display:block; font-size:12px; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.tplitem .ops{display:flex; gap:6px;}
+.tplitem .ops button{background:none; border:none; color:var(--dim); font-size:16px; cursor:pointer; padding:2px 6px;}
+.tplitem .ops button.use{color:var(--accent); font-size:13px; font-weight:600;}
+.filebtn{display:block; margin-top:8px; color:var(--dim); font-size:13px; text-decoration:underline; cursor:pointer;}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--panel2); border:1px solid var(--line); color:var(--text); padding:10px 18px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:99; max-width:90%;}
+.toast.show{opacity:1;}
+.err{color:var(--err); font-size:13.5px; margin-top:8px; display:none;}
+.err.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>创作工作台</h1>
+    <div style="display:flex; gap:8px; align-items:center">
+      <button class="iconbtn" id="tplBtn" title="指令模板">📋</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>指令</h2>
+    <textarea id="prompt" placeholder="描述你想生成的画面，例如：清晨薄雾中的山顶寺庙，电影级写实质感，柔和晨光"></textarea>
+    <div class="chips" id="tplChips"></div>
+  </div>
+
+  <div class="card">
+    <h2>参考图（可选）</h2>
+    <div class="imgbox" id="imgBox">
+      <button class="addimg" id="addImg" title="添加参考图">＋</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+    <div class="hint" id="imgHint">不传参考图 = 文生图；传 1 张 = 以图作图；传多张 = 多图合成（最多 4 张，单张建议 8MB 内）。</div>
+  </div>
+
+  <div class="card">
+    <h2>参数</h2>
+    <div class="row">
+      <select id="size">
+        <option value="1K">清晰度 1K</option>
+        <option value="2K" selected>清晰度 2K</option>
+        <option value="3K">清晰度 3K</option>
+        <option value="4K">清晰度 4K</option>
+      </select>
+      <select id="ratio">
+        <option value="1:1" selected>1:1 方图</option>
+        <option value="3:4">3:4</option>
+        <option value="4:3">4:3</option>
+        <option value="9:16">9:16 竖屏</option>
+        <option value="16:9">16:9 横屏</option>
+        <option value="2:3">2:3</option>
+        <option value="3:2">3:2</option>
+      </select>
+      <select id="model" style="max-width:160px">
+        <option value="grex" selected>引擎 · 默认</option>
+        <option value="polli">引擎 · 备用</option>
+      </select>
+      <button class="btn ghost" id="reGen" title="用同样的条件再生成一次" style="width:auto">再 来 一 次</button>
+    </div>
+  </div>
+
+  <button class="btn" id="genBtn">生 成</button>
+  <div class="err" id="errMsg"></div>
+
+  <div class="card result" id="resultCard">
+    <div class="spinner" id="spinner"></div>
+    <div class="msg" id="resultMsg" style="display:none">正在创作中，请稍候…</div>
+    <img id="resultImg" alt="生成结果">
+    <div class="dlrow" id="dlRow">
+      <button class="btn ghost" id="saveBtn">保存图片</button>
+      <button class="btn ghost" id="copyBtn">复制图片</button>
+    </div>
+  </div>
+</div>
+
+<!-- 模板管理弹窗 -->
+<div class="modal" id="tplModal">
+  <div class="box">
+    <h3>指令模板</h3>
+    <div id="tplList"></div>
+    <div class="row" style="margin:10px 0">
+      <input type="text" id="tplName" placeholder="模板名称（如：赛博夜城）" style="flex:1">
+      <input type="text" id="tplContent" placeholder="模板内容，可用 {变量} 占位（如 {风格}）" style="flex:2">
+    </div>
+    <button class="btn" id="saveTpl">保存模板</button>
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:12px">
+      <button class="btn ghost" id="exportTpl">导出为文件</button>
+      <button class="btn ghost" id="importTpl">导入模板</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var toastEl = $("toast"), toastTimer;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
+}
+function showErr(msg){
+  var e = $("errMsg");
+  if(msg){ e.textContent = msg; e.classList.add("show"); }
+  else e.classList.remove("show");
+}
+
+/* ============ 参考图 ============ */
+var images = []; // {name, dataUrl}
+var imgBox = $("imgBox"), addBtn = $("addImg"), fileInput = $("fileInput");
+
+function renderThumbs(){
+  imgBox.querySelectorAll(".thumb").forEach(function(t){ t.remove(); });
+  images.forEach(function(im, i){
+    var d = document.createElement("div");
+    d.className = "thumb";
+    d.innerHTML = '<img src="'+im.dataUrl+'"><button class="rm" data-i="'+i+'">×</button>';
+    imgBox.insertBefore(d, addBtn);
+  });
+  updateHint();
+}
+function updateHint(){
+  var h = $("imgHint");
+  if(images.length === 0) h.textContent = "不传参考图 = 文生图；传 1 张 = 以图作图；传多张 = 多图合成（最多 4 张，单张建议 8MB 内）。";
+  else h.textContent = "已选择 " + images.length + " 张参考图，将" + (images.length === 1 ? "以图作图" : "多图合成") + "。";
+}
+addBtn.addEventListener("click", function(){
+  if(images.length >= 4){ toast("最多 4 张参考图"); return; }
+  fileInput.click();
+});
+fileInput.addEventListener("change", function(){
+  var files = Array.prototype.slice.call(fileInput.files);
+  fileInput.value = "";
+  files.forEach(function(f){
+    if(images.length >= 4){ toast("最多 4 张参考图"); return; }
+    if(f.size > 8 * 1024 * 1024){
+      // 压缩：缩到长边 3072px 以内再转 JPEG，避免超限
+      compressImage(f, function(smaller){ images.push({name:f.name, dataUrl:smaller}); });
+    } else {
+      var r = new FileReader();
+      r.onload = function(e){ images.push({name:f.name, dataUrl:e.target.result}); renderThumbs(); };
+      r.readAsDataURL(f);
+    }
+  });
+  renderThumbs();
+});
+function compressImage(file, cb){
+  var r = new FileReader();
+  r.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var maxSide = 3072, w = img.width, h = img.height;
+      if(Math.max(w,h) > maxSide){ var k = maxSide / Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL("image/jpeg", 0.9));
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+imgBox.addEventListener("click", function(ev){
+  var b = ev.target.closest(".rm");
+  if(b){ images.splice(+b.getAttribute("data-i"), 1); renderThumbs(); }
+});
+
+/* ============ 模板 ============ */
+var TPL_KEY = "ws_templates_v1";
+function loadTpls(){ try { return JSON.parse(localStorage.getItem(TPL_KEY)) || []; } catch(e){ return []; } }
+function saveTpls(list){ localStorage.setItem(TPL_KEY, JSON.stringify(list)); renderChips(); renderTplList(); }
+
+function renderChips(){
+  var box = $("tplChips"); box.innerHTML = "";
+  loadTpls().forEach(function(t){
+    var c = document.createElement("span");
+    c.className = "chip";
+    c.textContent = t.name;
+    c.title = t.content;
+    c.addEventListener("click", function(){
+      // 若模板含变量则弹出填写
+      var vars = extractVars(t.content);
+      if(vars.length === 0){ $("prompt").value = t.content; toast("已填入模板「"+t.name+"」"); }
+      else fillVars(t, vars);
+    });
+    box.appendChild(c);
+  });
+}
+function extractVars(content){
+  var m = content.match(/\{([^{}]+)\}/g) || [];
+  var seen = {}; var out = [];
+  m.forEach(function(v){ var k = v.slice(1,-1); if(!seen[k]){ seen[k]=1; out.push(k); } });
+  return out;
+}
+function fillVars(t, vars){
+  var val = {};
+  function step(i){
+    if(i >= vars.length){
+      var txt = t.content;
+      vars.forEach(function(v){ txt = txt.split("{"+v+"}").join(val[v] || ""); });
+      $("prompt").value = txt;
+      toast("已填入模板「"+t.name+"」");
+      return;
+    }
+    var s = window.prompt("请填写「"+vars[i]+"」：", val[vars[i]] || "");
+    if(s === null) return;
+    val[vars[i]] = s.trim();
+    step(i+1);
+  }
+  step(0);
+}
+function renderTplList(){
+  var list = $("tplList"); list.innerHTML = "";
+  loadTpls().forEach(function(t, i){
+    var d = document.createElement("div");
+    d.className = "tplitem";
+    d.innerHTML = '<div class="nm">'+esc(t.name)+'<small>'+esc(t.content.slice(0,60))+'</small></div>'
+      + '<div class="ops"><button class="use" data-i="'+i+'">使用</button><button data-d="'+i+'">删除</button></div>';
+    list.appendChild(d);
+  });
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+$("tplBtn").addEventListener("click", function(){
+  renderTplList();
+  $("tplModal").classList.add("show");
+});
+document.addEventListener("click", function(ev){
+  var op = ev.target.closest("[data-d]");
+  if(op){ var l = loadTpls(); l.splice(+op.getAttribute("data-d"),1); saveTpls(l); toast("已删除"); return; }
+  var use = ev.target.closest("[data-use],[data-i].use");
+  if(use && use.classList.contains("use")){
+    var l2 = loadTpls(); var t = l2[+use.getAttribute("data-i")];
+    if(!t) return;
+    var vars = extractVars(t.content);
+    if(vars.length === 0){ $("prompt").value = t.content; }
+    else fillVars(t, vars);
+    $("tplModal").classList.remove("show");
+  }
+});
+$("tplModal").addEventListener("click", function(ev){ if(ev.target === $("tplModal")) $("tplModal").classList.remove("show"); });
+
+$("saveTpl").addEventListener("click", function(){
+  var name = $("tplName").value.trim(), content = $("tplContent").value.trim();
+  if(!name || !content){ toast("名称和内容都要填"); return; }
+  var l = loadTpls();
+  var ex = l.findIndex(function(x){ return x.name === name; });
+  if(ex >= 0) l[ex] = {name:name, content:content}; else l.push({name:name, content:content});
+  saveTpls(l);
+  $("tplName").value = ""; $("tplContent").value = "";
+  toast("模板已保存");
+});
+$("exportTpl").addEventListener("click", function(){
+  var data = JSON.stringify(loadTpls(), null, 2);
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], {type:"application/json"}));
+  a.download = "模板备份.json";
+  a.click();
+  toast("已导出");
+});
+$("importTpl").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(){
+  var f = $("importFile").files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    try {
+      var arr = JSON.parse(e.target.result);
+      if(!Array.isArray(arr)) throw 0;
+      var l = loadTpls();
+      arr.forEach(function(t){
+        if(t && t.name && t.content){
+          var ex = l.findIndex(function(x){ return x.name === t.name; });
+          if(ex >= 0) l[ex] = {name:t.name, content:t.content}; else l.push({name:t.name, content:t.content});
+        }
+      });
+      saveTpls(l);
+      toast("导入完成");
+    } catch(err){ toast("文件格式不正确"); }
+  };
+  r.readAsText(f);
+  $("importFile").value = "";
+});
+
+/* ============ 生成 ============ */
+var genBtn = $("genBtn");
+var G = null; // 最近一次成功生成的结果，供"再来一次"使用
+
+function pxSize(){ // 1K 档 + 长宽比 → "WxH" 像素
+  var sides = { "1:1":[1024,1024], "3:4":[768,1024], "4:3":[1024,768], "9:16":[576,1024], "16:9":[1024,576], "2:3":[768,1152], "3:2":[1152,768] };
+  var s = sides[$("ratio").value] || sides["1:1"];
+  return [s[0], s[1]];
+}
+function b64Of(dataUrl){ return dataUrl.slice(dataUrl.indexOf(",") + 1); }
+
+function callGrex(body){
+  return fetch("https://www.grexlabs.in/api/v1/images/generations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function(res){
+    return res.json().then(function(d){
+      if(!res.ok){ var msg = (d && d.error && (d.error.message || d.error)) || ("上游返回 " + res.status); throw new Error(String(msg)); }
+      var first = d.data && d.data[0];
+      var url = first ? (first.url || (first.b64_json ? "data:image/png;base64," + first.b64_json : "")) : "";
+      if(!url) throw new Error("引擎未返回图像，可切换到备用引擎再试");
+      return url;
+    });
+  });
+}
+function callPolli(){
+  var p = encodeURIComponent(G.prompt);
+  var dims = G.dims;
+  // 备用引擎上限 768px，超过就按比例缩小
+  var k = Math.min(1, 768 / Math.max(dims[0], dims[1]));
+  var w = Math.max(128, Math.round(dims[0] * k / 16) * 16);
+  var h = Math.max(128, Math.round(dims[1] * k / 16) * 16);
+  var url = "https://image.pollinations.ai/prompt/" + p + "?width=" + w + "&height=" + h + "&nologo=true";
+  var seed = Date.now() % 1000000;
+  if(G.imgs.length > 0) url += "&image=" + encodeURIComponent(b64Of(G.imgs[0]));
+  url += "&seed=" + seed;
+  return fetch(url).then(function(res){
+    if(!res.ok){
+      var t = res.status + "";
+      return res.text().then(function(txt){
+        var m = txt.match(/"error"\s*:\s*"([^"]{0,120})/);
+        throw new Error(t + (m ? "：" + m[1].slice(0,80) : "，稍等 45 秒再试"));
+      });
+    }
+    return res.blob();
+  }).then(function(b){ return URL.createObjectURL(b); });
+}
+
+genBtn.addEventListener("click", generate);
+$("reGen").addEventListener("click", function(){ if(G) generate(true); });
+
+async function generate(reuse){
+  var prompt = $("prompt").value.trim();
+  if(!prompt){ toast("先写一句指令吧"); $("prompt").focus(); return; }
+  showErr("");
+  var card = $("resultCard"); card.classList.add("show");
+  $("spinner").style.display = "block";
+  $("resultMsg").style.display = "block";
+  $("resultMsg").textContent = reuse ? "正在重新生成…" : "正在创作中，请稍候…";
+  $("resultMsg").style.color = "";
+  $("resultImg").style.display = "none";
+  $("dlRow").classList.remove("show");
+  genBtn.disabled = true; genBtn.textContent = "生成中…";
+  var engine = $("model").value;
+  var dims = pxSize();
+  G = { prompt: prompt, imgs: images.map(function(i){ return i.dataUrl; }), dims: dims }; // 记录本次条件，供"再来一次"
+  try {
+    var url = "";
+    if(engine === "polli"){
+      url = await callPolli();
+    } else {
+      url = await callGrex({ prompt: prompt, n: 1, size: dims[0] + "x" + dims[1], response_format: "url", image_b64: G.imgs.length ? b64Of(G.imgs[0]) : undefined });
+    }
+    $("spinner").style.display = "none";
+    $("resultMsg").style.display = "none";
+    var im = $("resultImg");
+    im.src = url;
+    im.style.display = "block";
+    im.onload = function(){ $("dlRow").classList.add("show"); };
+    im.onerror = function(){ throw new Error("图像加载失败，请重试"); };
+    G = { prompt: prompt, imgs: G.imgs.slice(), dims: dims }; // 记录成功条件，供"再来一次"
+  } catch(err) {
+    $("spinner").style.display = "none";
+    $("resultMsg").style.display = "block";
+    var msg = err && err.message ? err.message : String(err);
+    $("resultMsg").textContent = "生成未完成：" + msg;
+    $("resultMsg").style.color = "var(--err)";
+  } finally {
+    genBtn.disabled = false; genBtn.textContent = "生 成";
+  }
+}
+$("saveBtn").addEventListener("click", function(){
+  var a = document.createElement("a");
+  a.href = $("resultImg").src;
+  a.download = "创作_" + Date.now() + ".jpg";
+  a.click();
+});
+$("copyBtn").addEventListener("click", async function(){
+  try {
+    var res = await fetch($("resultImg").src);
+    var blob = await res.blob();
+    await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+    toast("图片已复制到剪贴板");
+  } catch(e){ toast("复制失败，可长按图片保存"); }
+});
+
+renderChips();
+})();
+</script>
+</body>
+</html>
