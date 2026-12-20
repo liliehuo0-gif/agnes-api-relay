@@ -369,6 +369,14 @@ function callGrex(body){
     });
   });
 }
+function uploadImg(dataUrl){
+  var f = null; try { f = new File([dataUrl], "a.png", {type:"image/png"}); } catch(e){}
+  var fd = new FormData(); fd.append("file", f);
+  return fetch("https://tmpfiles.org/api/v1/upload", {method:"POST", body: fd}).then(function(r){ return r.json(); }).then(function(d){
+    if(!d.status) throw new Error("上传参考图失败，请重试");
+    return d.url.replace("https://tmpfiles.org/", "https://tmpfiles.org/dl/");
+  });
+}
 function callPolli(){
   var p = encodeURIComponent(G.prompt);
   var dims = G.dims;
@@ -378,20 +386,21 @@ function callPolli(){
   var h = Math.max(128, Math.round(dims[1] * k / 16) * 16);
   var url = "https://image.pollinations.ai/prompt/" + p + "?width=" + w + "&height=" + h + "&nologo=true";
   var seed = Date.now() % 1000000;
-  if(G.imgs.length > 0) url += "&image=" + encodeURIComponent(b64Of(G.imgs[0]));
   url += "&seed=" + seed;
-  return fetch(url).then(function(res){
-    if(!res.ok){
-      var t = res.status + "";
-      return res.text().then(function(txt){
-        var m = txt.match(/"error"\s*:\s*"([^"]{0,120})/);
-        throw new Error(t + (m ? "：" + m[1].slice(0,80) : "，稍等 45 秒再试"));
-      });
-    }
-    return res.blob();
-  }).then(function(b){ return URL.createObjectURL(b); });
+  return (G.imgs.length ? uploadImg(G.imgs[0]) : Promise.resolve("")).then(function( imgUrl ){
+    if(imgUrl) url += "&image=" + encodeURIComponent(imgUrl);
+    return fetch(url).then(function(res){
+      if(!res.ok){
+        var t = res.status + "";
+        return res.text().then(function(txt){
+          var m = txt.match(/"error"\s*:\s*"([^"]{0,120})/);
+          throw new Error(t + (m ? "：" + m[1].slice(0,80) : "，稍等 45 秒再试"));
+        });
+      }
+      return res.blob();
+    }).then(function(b){ return URL.createObjectURL(b); });
+  });
 }
-
 genBtn.addEventListener("click", generate);
 $("reGen").addEventListener("click", function(){ if(G) generate(true); });
 
